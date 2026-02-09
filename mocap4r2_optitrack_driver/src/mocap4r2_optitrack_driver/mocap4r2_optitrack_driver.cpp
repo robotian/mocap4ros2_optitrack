@@ -130,6 +130,42 @@ OptitrackDriverNode::process_frame(sFrameOfMocapData * data)
   frame_number_++;
   rclcpp::Duration frame_delay = rclcpp::Duration(get_optitrack_system_latency(data));
 
+  // RCLCPP_INFO(get_logger(), "Number of the marker sets is %d!\n",  data->nMarkerSets);
+  // for(int i=0; i < data->nMarkerSets; i++){
+  //   RCLCPP_INFO(get_logger(), "Number of the markers in Set %d = %d!\n",  data->nMarkerSets, data->MocapData->nMarkers);
+  //   for(int j=0; j < data->MocapData->nMarkers; j++){
+  //     sMarker & marker_data = data->LabeledMarkers[j];
+  //     RCLCPP_INFO(get_logger(),"Marker %d = (%f, %f, %f)", j, marker_data.x, marker_data.y, marker_data.z);
+  //   }
+  // }
+
+  // MarkerSet 
+  if (mocap4r2_markers_pub_->get_subscription_count() > 0) {
+    mocap4r2_msgs::msg::Markers msg;
+    msg.header.stamp = now() - frame_delay;
+    msg.header.frame_id = "map";
+    msg.frame_number = frame_number_;
+
+    for(int i=0; i < data->nMarkerSets; i++){
+      for(int j=0; j < data->MocapData->nMarkers; j++){
+        sMarker & marker_data = data->LabeledMarkers[j];
+
+        mocap4r2_msgs::msg::Marker marker;
+        marker.id_type = mocap4r2_msgs::msg::Marker::USE_INDEX;
+        marker.marker_index = j;
+        marker.translation.x = marker_data.x;
+        marker.translation.y = marker_data.y;
+        marker.translation.z = marker_data.z;
+
+        msg.markers.push_back(marker);
+      }
+    }
+    mocap4r2_markers_pub_->publish(msg);
+  }
+
+
+ 
+
   std::map<int, std::vector<mocap4r2_msgs::msg::Marker>> marker2rb;
 
   // Markers
@@ -158,7 +194,7 @@ OptitrackDriverNode::process_frame(sFrameOfMocapData * data)
         marker2rb[modelID].push_back(marker);
       }
     }
-    mocap4r2_markers_pub_->publish(msg);
+    // mocap4r2_markers_pub_->publish(msg);
   }
 
   if (mocap4r2_rigid_body_pub_->get_subscription_count() > 0) {

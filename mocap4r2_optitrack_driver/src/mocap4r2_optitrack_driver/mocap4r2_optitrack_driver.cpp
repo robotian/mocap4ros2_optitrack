@@ -140,28 +140,28 @@ OptitrackDriverNode::process_frame(sFrameOfMocapData * data)
   // }
 
   // MarkerSet 
-  if (mocap4r2_markers_pub_->get_subscription_count() > 0) {
-    mocap4r2_msgs::msg::Markers msg;
-    msg.header.stamp = now() - frame_delay;
-    msg.header.frame_id = "map";
-    msg.frame_number = frame_number_;
+  // if (mocap4r2_markers_pub_->get_subscription_count() > 0) {
+  //   mocap4r2_msgs::msg::Markers msg;
+  //   msg.header.stamp = now() - frame_delay;
+  //   msg.header.frame_id = "map";
+  //   msg.frame_number = frame_number_;
 
-    for(int i=0; i < data->nMarkerSets; i++){
-      for(int j=0; j < data->MocapData->nMarkers; j++){
-        sMarker & marker_data = data->LabeledMarkers[j];
+  //   for(int i=0; i < data->nMarkerSets; i++){
+  //     for(int j=0; j < data->MocapData->nMarkers; j++){
+  //       sMarker & marker_data = data->LabeledMarkers[j];
 
-        mocap4r2_msgs::msg::Marker marker;
-        marker.id_type = mocap4r2_msgs::msg::Marker::USE_INDEX;
-        marker.marker_index = j;
-        marker.translation.x = marker_data.x;
-        marker.translation.y = marker_data.y;
-        marker.translation.z = marker_data.z;
+  //       mocap4r2_msgs::msg::Marker marker;
+  //       marker.id_type = mocap4r2_msgs::msg::Marker::USE_INDEX;
+  //       marker.marker_index = data->nMarkerSets*i + j;
+  //       marker.translation.x = marker_data.x;
+  //       marker.translation.y = marker_data.y;
+  //       marker.translation.z = marker_data.z;
 
-        msg.markers.push_back(marker);
-      }
-    }
-    mocap4r2_markers_pub_->publish(msg);
-  }
+  //       msg.markers.push_back(marker);
+  //     }
+  //   }
+  //   // mocap4r2_markers_pub_->publish(msg);
+  // }
 
 
  
@@ -188,13 +188,15 @@ OptitrackDriverNode::process_frame(sFrameOfMocapData * data)
       marker.translation.x = marker_data.x;
       marker.translation.y = marker_data.y;
       marker.translation.z = marker_data.z;
-      if (ActiveMarker || Unlabeled) {
-        msg.markers.push_back(marker);
-      } else {
-        marker2rb[modelID].push_back(marker);
-      }
+
+      msg.markers.push_back(marker);
+      // if (ActiveMarker || Unlabeled) {
+      //   msg.markers.push_back(marker);
+      // } else {
+      //   marker2rb[modelID].push_back(marker);
+      // }
     }
-    // mocap4r2_markers_pub_->publish(msg);
+    mocap4r2_markers_pub_->publish(msg);
   }
 
   if (mocap4r2_rigid_body_pub_->get_subscription_count() > 0) {
